@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Overlay - Recording Follow Mode</title>
+    <style id="theme-vars">
+/* MouseFollow Recorder - Brand Design Tokens */
+/* Extracted from C++ Theme struct in d2d_factory.h */
+
+:root {
+  /* === Background === */
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+
+  /* === Border === */
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+
+  /* === Text === */
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+
+  /* === Accent (Blue) === */
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+
+  /* === Danger (Red) === */
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+
+  /* === HUD / Overlay === */
+  --hud-bg: rgba(13, 13, 15, 0.78);
+  --overlay: rgba(255, 255, 255, 0.55);
+
+  /* === Typography === */
+  --font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-size-small: 11px;
+  --font-size-body: 13px;
+  --font-size-title: 16px;
+  --font-size-big: 22px;
+
+  /* === Spacing === */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  --padding-base: 16px;
+}
+
+/* Dark mode is the only mode for this desktop app */
+html.dark {
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+  }
+  @layer base {
+    body { background: var(--text-background); color: var(--text-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+    <!-- ========================================
+         Simulated Desktop (z-index: 0)
+         ======================================== -->
+    <div class="desktop-simulation">
+        <!-- Desktop icons (left column) -->
+        <div class="desktop-icon">
+            <div class="desktop-icon-img" style="background: var(--accent);"></div>
+            <span class="desktop-icon-label">Explorer</span>
+        </div>
+        <div class="desktop-icon" style="top: 140px;">
+            <div class="desktop-icon-img" style="background: #6c5ce7;"></div>
+            <span class="desktop-icon-label">VS Code</span>
+        </div>
+        <div class="desktop-icon" style="top: 210px;">
+            <div class="desktop-icon-img" style="background: var(--danger);"></div>
+            <span class="desktop-icon-label">Notes</span>
+        </div>
+        <div class="desktop-icon" style="top: 280px;">
+            <div class="desktop-icon-img" style="background: #00b894;"></div>
+            <span class="desktop-icon-label">Terminal</span>
+        </div>
+        <div class="desktop-icon" style="top: 350px;">
+            <div class="desktop-icon-img" style="background: #fdcb6e;"></div>
+            <span class="desktop-icon-label">Photos</span>
+        </div>
+
+        <!-- Main window (centered, ~900x550) -->
+        <div class="desktop-window desktop-window-main">
+            <div class="desktop-window-titlebar" style="background: linear-gradient(90deg, #2e5090 0%, #1d3b6e 100%);">
+                <div class="window-titlebar-dots">
+                    <span style="background:#ff5f57;"></span>
+                    <span style="background:#febc2e;"></span>
+                    <span style="background:#28c840;"></span>
+                </div>
+                <span class="window-titlebar-text">Document - Word Processor</span>
+            </div>
+            <div class="desktop-window-content">
+                <!-- Simulated text content -->
+                <div class="content-block" style="width:80%;height:12px;margin-top:24px;background:rgba(255,255,255,0.12);border-radius:3px;"></div>
+                <div class="content-block" style="width:60%;height:12px;margin-top:14px;background:rgba(255,255,255,0.09);border-radius:3px;"></div>
+                <div class="content-block" style="width:75%;height:12px;margin-top:14px;background:rgba(255,255,255,0.10);border-radius:3px;"></div>
+                <div class="content-block" style="width:40%;height:12px;margin-top:14px;background:rgba(255,255,255,0.07);border-radius:3px;"></div>
+                <div style="height:20px;"></div>
+                <div class="content-block" style="width:90%;height:12px;background:rgba(255,255,255,0.11);border-radius:3px;"></div>
+                <div class="content-block" style="width:70%;height:12px;margin-top:14px;background:rgba(255,255,255,0.08);border-radius:3px;"></div>
+                <div class="content-block" style="width:85%;height:12px;margin-top:14px;background:rgba(255,255,255,0.09);border-radius:3px;"></div>
+                <div class="content-block" style="width:55%;height:12px;margin-top:14px;background:rgba(255,255,255,0.07);border-radius:3px;"></div>
+                <div style="height:20px;"></div>
+                <div class="content-block" style="width:65%;height:12px;background:rgba(255,255,255,0.10);border-radius:3px;"></div>
+                <div class="content-block" style="width:80%;height:12px;margin-top:14px;background:rgba(255,255,255,0.08);border-radius:3px;"></div>
+                <div class="content-block" style="width:45%;height:12px;margin-top:14px;background:rgba(255,255,255,0.06);border-radius:3px;"></div>
+                <!-- Simulated image placeholder -->
+                <div style="margin-top:20px;width:260px;height:120px;background:rgba(255,255,255,0.04);border-radius:6px;border:1px solid rgba(255,255,255,0.06);"></div>
+                <div class="content-block" style="width:50%;height:12px;margin-top:14px;background:rgba(255,255,255,0.07);border-radius:3px;"></div>
+            </div>
+        </div>
+
+        <!-- Secondary smaller window (~400x300), offset to the side -->
+        <div class="desktop-window desktop-window-secondary">
+            <div class="desktop-window-titlebar" style="background: linear-gradient(90deg, #3d3f47 0%, #2a2c34 100%);">
+                <div class="window-titlebar-dots">
+                    <span style="background:#ff5f57;"></span>
+                    <span style="background:#febc2e;"></span>
+                    <span style="background:#28c840;"></span>
+                </div>
+                <span class="window-titlebar-text">Chat</span>
+            </div>
+            <div class="desktop-window-content" style="padding:12px;">
+                <div class="content-block" style="width:70%;height:10px;background:rgba(255,255,255,0.10);border-radius:3px;"></div>
+                <div class="content-block" style="width:50%;height:10px;margin-top:10px;background:rgba(255,255,255,0.07);border-radius:3px;"></div>
+                <div style="height:12px;"></div>
+                <div class="content-block" style="width:60%;height:10px;background:rgba(59,130,246,0.15);border-radius:3px;margin-left:auto;"></div>
+                <div class="content-block" style="width:40%;height:10px;margin-top:10px;background:rgba(59,130,246,0.10);border-radius:3px;margin-left:auto;"></div>
+                <div style="height:12px;"></div>
+                <div class="content-block" style="width:75%;height:10px;background:rgba(255,255,255,0.08);border-radius:3px;"></div>
+                <div class="content-block" style="width:55%;height:10px;margin-top:10px;background:rgba(255,255,255,0.06);border-radius:3px;"></div>
+            </div>
+        </div>
+
+        <!-- Windows-style taskbar at the bottom -->
+        <div class="desktop-taskbar">
+            <div class="taskbar-start-btn"></div>
+            <div class="taskbar-item" style="background: var(--accent);"></div>
+            <div class="taskbar-item" style="background: #6c5ce7;"></div>
+            <div class="taskbar-item" style="background: var(--danger);"></div>
+            <div class="taskbar-item" style="background: #00b894;"></div>
+            <div class="taskbar-item" style="background: #fdcb6e;"></div>
+            <div class="taskbar-item" style="background: var(--accent); opacity:0.5;"></div>
+            <div class="taskbar-item" style="background: var(--text-secondary); opacity:0.3;"></div>
+            <div class="taskbar-tray">
+                <div class="tray-icon" style="background: var(--text-secondary); opacity:0.4;"></div>
+                <div class="tray-icon" style="background: var(--accent); opacity:0.5;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================
+         4-Panel Mask (z-index: 1)
+         Creates dimming around the crop rect
+         ======================================== -->
+    <div class="mask mask-top"></div>
+    <div class="mask mask-bottom"></div>
+    <div class="mask mask-left"></div>
+    <div class="mask mask-right"></div>
+
+    <!-- ========================================
+         Crop Area (z-index: 2) — fully transparent
+         ======================================== -->
+    <div class="crop-area">
+        <!-- Corner brackets wrapper -->
+        <div class="corner-brackets">
+            <div class="corner corner-tl">
+                <div class="corner-h"></div>
+                <div class="corner-v"></div>
+            </div>
+            <div class="corner corner-tr">
+                <div class="corner-h"></div>
+                <div class="corner-v"></div>
+            </div>
+            <div class="corner corner-bl">
+                <div class="corner-h"></div>
+                <div class="corner-v"></div>
+            </div>
+            <div class="corner corner-br">
+                <div class="corner-h"></div>
+                <div class="corner-v"></div>
+            </div>
+        </div>
+
+        <!-- Recording indicator (top-left) -->
+        <div class="rec-indicator">
+            <div class="rec-dot"></div>
+            <span class="rec-text">REC 00:35</span>
+        </div>
+
+        <!-- Mouse cursor with red glow ring -->
+        <div class="mouse-cursor-wrap">
+            <div class="cursor-glow-ring"></div>
+            <div class="mouse-cursor">
+                <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5.65 3.15L5.65 15.45L9.45 11.65L13.55 18.85L15.45 17.85L11.35 10.65L16.75 10.15L5.65 3.15Z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Info label (bottom-center) -->
+        <div class="crop-info-label">
+            <span>1152 x 648 &middot; 60%</span>
+        </div>
+
+        <!-- Edge dimension labels (outside crop) -->
+        <div class="dim-label dim-label-top">1152 px</div>
+        <div class="dim-label dim-label-right">648 px</div>
+    </div>
+
+    <style>
+        /* ========================================
+           Crop Overlay — Recording Follow Mode
+           Full viewport: 1920x1080
+           Crop rect: x=384, y=216, w=1152, h=648
+           ======================================== */
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            font-family: var(--font-family);
+            background: #0a0a0c;
+        }
+
+        /* === Simulated Desktop === */
+        .desktop-simulation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1920px;
+            height: 1080px;
+            z-index: 0;
+            background: linear-gradient(145deg, #1A1B21 0%, #14151a 30%, #1a1b22 60%, #12131a 100%);
+            overflow: hidden;
+        }
+
+        /* Desktop icons */
+        .desktop-icon {
+            position: absolute;
+            top: 70px;
+            left: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 56px;
+        }
+
+        .desktop-icon-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            opacity: 0.35;
+        }
+
+        .desktop-icon-label {
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.3);
+            text-align: center;
+            line-height: 1.2;
+            letter-spacing: 0.2px;
+        }
+
+        /* Desktop windows */
+        .desktop-window {
+            position: absolute;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .desktop-window-main {
+            top: 80px;
+            left: 510px;
+            width: 900px;
+            height: 550px;
+            background: var(--bg-panel);
+        }
+
+        .desktop-window-secondary {
+            top: 180px;
+            left: 120px;
+            width: 400px;
+            height: 300px;
+            background: var(--bg-panel);
+        }
+
+        .desktop-window-titlebar {
+            height: 32px;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 8px;
+        }
+
+        .window-titlebar-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .window-titlebar-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        .window-titlebar-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+            margin-left: 8px;
+            letter-spacing: 0.3px;
+        }
+
+        .desktop-window-content {
+            padding: 16px 20px;
+        }
+
+        .content-block {
+            margin-top: 0;
+        }
+
+        /* Windows-style taskbar */
+        .desktop-taskbar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 1920px;
+            height: 48px;
+            background: rgba(18, 19, 24, 0.95);
+            border-top: 1px solid rgba(61, 63, 71, 0.5);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+            gap: 6px;
+        }
+
+        .taskbar-start-btn {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .taskbar-item {
+            width: 40px;
+            height: 36px;
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+
+        .taskbar-tray {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tray-icon {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        /* === 4-Panel Mask === */
+        .mask {
+            position: absolute;
+            z-index: 1;
+            background: rgba(13, 13, 15, 0.7);
+            pointer-events: none;
+        }
+
+        /* Top: full width, from top to crop-top */
+        .mask-top {
+            top: 0;
+            left: 0;
+            width: 1920px;
+            height: 216px;
+        }
+
+        /* Bottom: full width, from crop-bottom to viewport bottom */
+        .mask-bottom {
+            top: 864px; /* 216 + 648 */
+            left: 0;
+            width: 1920px;
+            height: 216px; /* 1080 - 864 */
+        }
+
+        /* Left: from crop-top to crop-bottom, from left to crop-left */
+        .mask-left {
+            top: 216px;
+            left: 0;
+            width: 384px;
+            height: 648px;
+        }
+
+        /* Right: from crop-top to crop-bottom, from crop-right to viewport right */
+        .mask-right {
+            top: 216px;
+            left: 1536px; /* 384 + 1152 */
+            width: 384px; /* 1920 - 1536 */
+            height: 648px;
+        }
+
+        /* === Crop Area === */
+        .crop-area {
+            position: absolute;
+            top: 216px;
+            left: 384px;
+            width: 1152px;
+            height: 648px;
+            z-index: 2;
+            border: 3px solid var(--danger);
+            background: transparent;
+            box-shadow: 0 0 40px rgba(242, 77, 77, 0.15);
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        /* === Corner Brackets (solid background bars) === */
+        .corner-brackets {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .corner {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            animation: blink-bracket 1s ease-in-out infinite;
+        }
+
+        /* Top-left */
+        .corner-tl {
+            top: -1px;
+            left: -1px;
+        }
+        .corner-tl .corner-h {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 16px;
+            height: 5px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+        .corner-tl .corner-v {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 16px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+
+        /* Top-right */
+        .corner-tr {
+            top: -1px;
+            right: -1px;
+        }
+        .corner-tr .corner-h {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 16px;
+            height: 5px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+        .corner-tr .corner-v {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 5px;
+            height: 16px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+
+        /* Bottom-left */
+        .corner-bl {
+            bottom: -1px;
+            left: -1px;
+        }
+        .corner-bl .corner-h {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 16px;
+            height: 5px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+        .corner-bl .corner-v {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 5px;
+            height: 16px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+
+        /* Bottom-right */
+        .corner-br {
+            bottom: -1px;
+            right: -1px;
+        }
+        .corner-br .corner-h {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 16px;
+            height: 5px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+        .corner-br .corner-v {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 5px;
+            height: 16px;
+            background: rgba(242, 77, 77, 0.95);
+        }
+
+        /* === Blink Animation (border only) === */
+        @keyframes blink {
+            0%, 100% {
+                border-color: #F24D4D;
+                box-shadow: 0 0 40px rgba(242, 77, 77, 0.15);
+            }
+            50% {
+                border-color: #8C2E2E;
+                box-shadow: 0 0 20px rgba(242, 77, 77, 0.08);
+            }
+        }
+
+        @keyframes blink-bracket {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.55; }
+        }
+
+        /* === REC Indicator (top-left, pill-shaped) === */
+        .rec-indicator {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 10px;
+            padding: 4px 10px;
+            pointer-events: none;
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #F24D4D;
+            animation: rec-pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes rec-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .rec-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: var(--font-size-small);
+            font-family: var(--font-family);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* === Mouse Cursor with red glow ring === */
+        .mouse-cursor-wrap {
+            position: absolute;
+            top: 440px;
+            left: 880px;
+            z-index: 5;
+            width: 32px;
+            height: 32px;
+            pointer-events: none;
+        }
+
+        .cursor-glow-ring {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(242, 77, 77, 0.45);
+            box-shadow: 0 0 8px rgba(242, 77, 77, 0.3);
+            animation: glow-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(242, 77, 77, 0.3); }
+            50% { opacity: 0.5; box-shadow: 0 0 14px rgba(242, 77, 77, 0.5); }
+        }
+
+        .mouse-cursor {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            z-index: 1;
+            filter: drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.6));
+        }
+
+        .mouse-cursor svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* === Info Label (bottom-center, pill-shaped) === */
+        .crop-info-label {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 12px;
+            padding: 4px 14px;
+            pointer-events: none;
+        }
+
+        .crop-info-label span {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            font-family: var(--font-family);
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        /* === Edge Dimension Labels === */
+        .dim-label {
+            position: absolute;
+            font-size: 10px;
+            font-family: var(--font-family);
+            color: rgba(242, 77, 77, 0.7);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .dim-label-top {
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .dim-label-right {
+            top: 50%;
+            right: -60px;
+            transform: translateY(-50%) rotate(90deg);
+            transform-origin: center center;
+        }
+    </style>
+</body>
+</html>

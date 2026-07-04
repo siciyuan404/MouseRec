@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MouseFollow Recorder</title>
+    <style id="theme-vars">
+/* MouseFollow Recorder - Brand Design Tokens */
+/* Extracted from C++ Theme struct in d2d_factory.h */
+
+:root {
+  /* === Background === */
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+
+  /* === Border === */
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+
+  /* === Text === */
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+
+  /* === Accent (Blue) === */
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+
+  /* === Danger (Red) === */
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+
+  /* === HUD / Overlay === */
+  --hud-bg: rgba(13, 13, 15, 0.78);
+  --overlay: rgba(255, 255, 255, 0.55);
+
+  /* === Typography === */
+  --font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-size-small: 11px;
+  --font-size-body: 13px;
+  --font-size-title: 16px;
+  --font-size-big: 22px;
+
+  /* === Spacing === */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  --padding-base: 16px;
+}
+
+/* Dark mode is the only mode for this desktop app */
+html.dark {
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+  }
+  @layer base {
+    body { background: var(--text-background); color: var(--text-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+  <div class="window">
+
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <span class="titlebar-text">MouseFollow Recorder</span>
+      <div class="titlebar-close">&times;</div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Group: 输出设置 -->
+      <div class="group group-output">
+        <span class="group-label">输出设置</span>
+        <div class="group-inner">
+          <!-- Row 1: Path -->
+          <div class="row">
+            <span class="field-label">路径:</span>
+            <div class="field-value path">output.mp4</div>
+            <div class="field-btn">浏览&hellip;</div>
+          </div>
+          <!-- Row 2: Duration & FPS -->
+          <div class="row" style="margin-top:6px;">
+            <span class="field-label">时长:</span>
+            <div class="field-value" style="width:60px;">无限</div>
+            <span class="field-label" style="margin-left:16px;">FPS:</span>
+            <div class="field-value" style="width:50px;">30</div>
+          </div>
+          <!-- Row 3: Bitrate -->
+          <div class="row" style="margin-top:6px;">
+            <span class="field-label">码率:</span>
+            <div class="field-value" style="width:80px;">16 Mbps</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Group: 默认档位 -->
+      <div class="group group-zoom">
+        <span class="group-label">默认档位</span>
+        <div class="zoom-grid">
+          <div class="zoom-btn">
+            <span class="zoom-btn-label">全屏</span>
+            <span class="zoom-btn-res">1920x1080</span>
+          </div>
+          <div class="zoom-btn">
+            <span class="zoom-btn-label">75%</span>
+            <span class="zoom-btn-res">1440x810</span>
+          </div>
+          <div class="zoom-btn selected">
+            <span class="zoom-btn-label">60%</span>
+            <span class="zoom-btn-res">1152x648</span>
+          </div>
+          <div class="zoom-btn">
+            <span class="zoom-btn-label">45%</span>
+            <span class="zoom-btn-res">864x486</span>
+          </div>
+          <div class="zoom-btn">
+            <span class="zoom-btn-label">33%</span>
+            <span class="zoom-btn-res">634x360</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Group: 快捷键 -->
+      <div class="group group-hotkeys">
+        <span class="group-label">快捷键</span>
+        <div class="hotkey-lines">
+          <div class="hotkey-line">F9 开始录制&emsp;&emsp;F10 停止保存&emsp;&emsp;ESC 退出</div>
+          <div class="hotkey-line">F6 切换全屏/跟随</div>
+          <div class="hotkey-line">F7 缩小一档(更广视野)&emsp;&emsp;F8 放大一档(更窄视野)</div>
+        </div>
+      </div>
+
+      <!-- REC Button -->
+      <button class="rec-btn">
+        <span class="rec-dot"></span>
+        <span>开始录制</span>
+      </button>
+
+    </div>
+  </div>
+
+    <style>
+      *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html, body {
+        width: 460px;
+        height: 540px;
+        overflow: hidden;
+        background: transparent;
+        font-family: var(--font-family);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* === Window Frame === */
+      .window {
+        width: 460px;
+        height: 540px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* === Title Bar === */
+      .titlebar {
+        width: 100%;
+        height: 40px;
+        min-height: 40px;
+        background: var(--bg-panel);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px 0 16px;
+        user-select: none;
+      }
+
+      .titlebar-text {
+        font-size: var(--font-size-title);
+        color: var(--text-primary);
+        line-height: 1;
+      }
+
+      .titlebar-close {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: var(--text-primary);
+        cursor: pointer;
+        border-radius: var(--radius-sm);
+        transition: background 0.15s;
+      }
+
+      .titlebar-close:hover {
+        background: var(--bg-hover);
+      }
+
+      /* === Content Area === */
+      .content {
+        flex: 1;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      /* === Group Container === */
+      .group {
+        position: absolute;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+
+      .group-label {
+        position: absolute;
+        top: -7px;
+        left: 14px;
+        font-size: var(--font-size-small);
+        color: var(--text-secondary);
+        background: var(--bg-panel);
+        padding: 0 6px;
+        line-height: 14px;
+      }
+
+      /* === Output Settings Group === */
+      .group-output {
+        left: 16px;
+        top: 56px;
+        width: 428px;
+        height: 130px;
+      }
+
+      .group-output .group-inner {
+        position: absolute;
+        left: 14px;
+        top: 32px;
+      }
+
+      .group-output .row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .group-output .row:last-child {
+        margin-bottom: 0;
+      }
+
+      .group-output .row:nth-child(2) {
+        margin-top: 0;
+      }
+
+      .group-output .row + .row {
+        margin-top: 6px;
+      }
+
+      .field-label {
+        font-size: var(--font-size-body);
+        color: var(--text-secondary);
+        white-space: nowrap;
+        line-height: 22px;
+      }
+
+      .field-value {
+        height: 22px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: var(--font-size-small);
+        color: var(--text-primary);
+        padding: 0 6px;
+        line-height: 20px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .field-value.path {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .field-btn {
+        height: 22px;
+        padding: 0 10px;
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: var(--font-size-small);
+        color: var(--text-primary);
+        cursor: pointer;
+        line-height: 20px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .field-btn:hover {
+        background: var(--bg-hover);
+      }
+
+      /* === Zoom Group === */
+      .group-zoom {
+        left: 16px;
+        top: 202px;
+        width: 428px;
+        height: 110px;
+      }
+
+      .group-zoom .zoom-grid {
+        position: absolute;
+        left: 14px;
+        top: 24px;
+        right: 14px;
+        bottom: 14px;
+        display: flex;
+        gap: 6px;
+      }
+
+      .zoom-btn {
+        flex: 1;
+        height: 100%;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: none;
+      }
+
+      .zoom-btn.selected {
+        background: var(--accent-dim);
+        border: 2px solid var(--accent);
+      }
+
+      .zoom-btn-label {
+        font-size: var(--font-size-body);
+        color: var(--text-primary);
+        line-height: 1;
+      }
+
+      .zoom-btn-res {
+        font-size: var(--font-size-small);
+        color: var(--text-secondary);
+        line-height: 1;
+      }
+
+      /* === Hotkeys Group === */
+      .group-hotkeys {
+        left: 16px;
+        top: 328px;
+        width: 428px;
+        height: 100px;
+      }
+
+      .group-hotkeys .hotkey-lines {
+        position: absolute;
+        left: 18px;
+        top: 22px;
+      }
+
+      .hotkey-line {
+        font-size: var(--font-size-body);
+        color: var(--text-secondary);
+        line-height: 22px;
+      }
+
+      /* === REC Button === */
+      .rec-btn {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 444px;
+        width: 200px;
+        height: 48px;
+        background: var(--danger-dim);
+        border: none;
+        border-radius: var(--radius-lg);
+        font-size: var(--font-size-title);
+        color: var(--text-primary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        user-select: none;
+      }
+
+      .rec-btn:hover {
+        background: #A03434;
+      }
+
+      .rec-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--danger);
+        display: inline-block;
+        flex-shrink: 0;
+      }
+    </style>
+</body>
+</html>

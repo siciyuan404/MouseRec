@@ -1,0 +1,54 @@
+{
+  "data": [
+    {
+      "id": "page-main-window",
+      "title": "主窗口 - 空闲状态",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751482560000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/main-window.html"
+      }
+    },
+    {
+      "id": "page-recording-state",
+      "title": "主窗口 - 录制中",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751482560000,
+      "canvasData": {
+        "x": 620,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/recording-state.html"
+      }
+    },
+    {
+      "id": "page-crop-overlay",
+      "title": "录制裁剪框叠加层",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1751482560000,
+      "canvasData": {
+        "x": 1240,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/crop-overlay.html"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "freeSize",
+    "projectName": "MouseFollow Recorder 桌面应用 UI"
+  }
+}

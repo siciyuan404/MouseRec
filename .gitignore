@@ -1,0 +1,55 @@
+# Build
+build/
+out/
+x64/
+x86/
+*.exe
+*.pdb
+*.ilk
+*.obj
+*.lib
+*.exp
+*.idb
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeUserPresets.json
+
+# VS
+.vs/
+*.suo
+*.user
+*.opensdf
+*.sdf
+*.aps
+*.vc.db
+*.vc.opendb
+
+# 崩溃捕获系统产物
+symbols/
+*.dmp
+*.dump
+crash_*.dmp
+crash_*.log
+crash_filter_beacon.txt
+mouse_rec_worker.log
+mouse_rec_merge.log
+mouse_rec_app.log
+
+# 上传测试
+upload_*.txt
+
+# 录制产物 / 测试输出
+*.mp4
+*.mp4.part*
+output.mp4
+
+# 更新系统临时产物
+*.bak
+*.new
+.upgrade-staged
+.upgrade-failed
+dist/
+

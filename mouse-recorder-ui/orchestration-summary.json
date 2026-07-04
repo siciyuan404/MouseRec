@@ -1,0 +1,34 @@
+{
+  "project": {
+    "name": "MouseFollow Recorder 桌面应用 UI",
+    "path": "f:\\git\\meow5lu\\mouse-recorder-ui",
+    "operation": "create",
+    "deviceType": "freeSize",
+    "language": "zh-CN",
+    "dashboardMode": false,
+    "replicationMode": null,
+    "sourceUrl": null,
+    "visualSpecExcerpt": null,
+    "styleDefinitionBrief": "Desktop utility app dark theme UI matching existing C++ D2D self-drawn window, faithful pixel-level reproduction",
+    "designRead": "desktop utility app / power users / professional tool tone / task-driven density / avoid playful or colorful",
+    "designDials": {
+      "layoutVariance": 1,
+      "motionIntensity": 1,
+      "visualDensity": 3
+    },
+    "styleContinuityAnchors": {
+      "colorSystem": {
+        "primaryColorRole": "danger red for REC actions, accent blue for selected states",
+        "brandHuePolicy": "dark neutral backgrounds with red/blue semantic accents only",
+        "stateColors": "danger red #F24D4D for recording, accent blue #59A8FF for selection"
+      },
+      "shapeSystem": "rounded corners 4-8px, 6px groupbox, 4px buttons, 8px window frame",
+      "typographySystem": "Segoe UI + Microsoft YaHei, 11/13/16px scale, system-ui fallback",
+      "surfaceAndDepth": "flat surface layering, 1px borders, no shadows, panel bg differentiation"
+    }
+  },
+  "designSource": {
+    "operatingMode": "free-explore",
+    "libraryIdentity": null
+  }
+}

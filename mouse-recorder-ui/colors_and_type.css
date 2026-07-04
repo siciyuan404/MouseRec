@@ -1,0 +1,60 @@
+/* MouseFollow Recorder - Brand Design Tokens */
+/* Extracted from C++ Theme struct in d2d_factory.h */
+
+:root {
+  /* === Background === */
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+
+  /* === Border === */
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+
+  /* === Text === */
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+
+  /* === Accent (Blue) === */
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+
+  /* === Danger (Red) === */
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+
+  /* === HUD / Overlay === */
+  --hud-bg: rgba(13, 13, 15, 0.78);
+  --overlay: rgba(255, 255, 255, 0.55);
+
+  /* === Typography === */
+  --font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --font-size-small: 11px;
+  --font-size-body: 13px;
+  --font-size-title: 16px;
+  --font-size-big: 22px;
+
+  /* === Spacing === */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+  --padding-base: 16px;
+}
+
+/* Dark mode is the only mode for this desktop app */
+html.dark {
+  --bg: #1A1B21;
+  --bg-panel: #232627;
+  --bg-input: #1A1B21;
+  --bg-hover: #3A3C3D;
+  --border: #3D3F47;
+  --border-light: #4A4C54;
+  --text-primary: #F2F2F5;
+  --text-secondary: #9EA3AD;
+  --accent: #59A8FF;
+  --accent-dim: #3366A8;
+  --danger: #F24D4D;
+  --danger-dim: #8C2E2E;
+}
