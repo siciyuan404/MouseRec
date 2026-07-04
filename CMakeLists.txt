@@ -55,6 +55,8 @@ add_executable(MouseRec WIN32
     src/crash/crash_handler.cpp
     src/crash/ring_log.cpp
     src/crash/crash_uploader.cpp
+    src/util/http_client.cpp
+    src/update/semver.cpp
 )
 
 target_include_directories(MouseRec PRIVATE src)
@@ -84,7 +86,9 @@ target_link_libraries(MouseRec PRIVATE
 
 # Unicode 入口
 target_compile_definitions(MouseRec PRIVATE UNICODE _UNICODE
-                          MOUSEREC_VERSION="${MOUSEREC_VERSION}")
+                          MOUSEREC_VERSION="${MOUSEREC_VERSION}"
+                          MOUSEREC_UPDATE_URL=L"https://raw.githubusercontent.com/siciyuan404/MouseRec/main/releases/latest.json"
+                          MOUSEREC_RELEASES_URL=L"https://github.com/siciyuan404/MouseRec/releases")
 # 源文件含中文注释, 必须按 UTF-8 解析（否则 MSVC 按 GBK 误解析导致语法错误）
 # /EHa: 让 try/catch(...) 能捕获 SEH 异常(访问违规等), 避免录制中静默崩溃
 target_compile_options(MouseRec PRIVATE /W4 /utf-8 /Zc:preprocessor /EHa)
